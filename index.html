@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIDI Viewer - 피아노 롤 뷰어</title>
+    <meta name="description" content="MIDI 파일을 피아노 롤 형태로 시각화하고 재생할 수 있는 웹 애플리케이션">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">MIDI Viewer</h1>
+            <div class="header-controls">
+                <label class="file-upload-btn" for="file-input">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    파일 선택
+                </label>
+                <input type="file" id="file-input" accept=".mid,.midi" hidden>
+            </div>
+        </header>
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="drop-zone">
+            <div class="drop-zone-content">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                </svg>
+                <p class="drop-zone-text">MIDI 파일을 여기에 드래그하거나 클릭하여 선택하세요</p>
+                <p class="drop-zone-hint">지원 형식: .mid, .midi (Format 0, 1, 2)</p>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content" style="display: none;">
+            <!-- Piano Roll Container -->
+            <div class="piano-roll-container" id="piano-roll-container">
+                <div class="piano-keys" id="piano-keys"></div>
+                <div class="piano-roll-wrapper">
+                    <canvas id="piano-roll-canvas"></canvas>
+                    <div class="playhead" id="playhead"></div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-bar">
+                <div class="playback-controls">
+                    <button class="control-btn" id="stop-btn" title="정지">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="6" width="12" height="12" />
+                        </svg>
+                    </button>
+                    <button class="control-btn play-btn" id="play-btn" title="재생/일시정지">
+                        <svg class="play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                        <svg class="pause-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"
+                            style="display: none;">
+                            <rect x="6" y="4" width="4" height="16" />
+                            <rect x="14" y="4" width="4" height="16" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="time-display">
+                    <span id="current-time">0:00</span>
+                    <span class="time-separator">/</span>
+                    <span id="total-time">0:00</span>
+                </div>
+
+                <!-- Volume Control -->
+                <div class="volume-controls">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    </svg>
+                    <input type="range" id="volume-slider" min="0" max="100" value="70" class="volume-slider">
+                </div>
+
+                <div class="track-info" id="track-info"></div>
+
+                <div class="zoom-controls">
+                    <button class="control-btn small" id="zoom-out-btn" title="축소">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                    </button>
+                    <span class="zoom-level" id="zoom-level">100%</span>
+                    <button class="control-btn small" id="zoom-in-btn" title="확대">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <button class="control-btn" id="new-file-btn" title="새 파일">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="12" y1="18" x2="12" y2="12" />
+                        <line x1="9" y1="15" x2="15" y2="15" />
+                    </svg>
+                </button>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay" style="display: none;">
+            <div class="loading-spinner"></div>
+            <p>MIDI 파일 로딩 중...</p>
+        </div>
+    </div>
+
+    <!-- Tone.js & Midi Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tonejs/midi@2.0.28/build/Midi.min.js"></script>
+
+    <!-- App Scripts -->
+    <script src="piano-roll.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

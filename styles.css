@@ -1,0 +1,541 @@
+/* ========================================
+   MIDI Viewer - Styles
+   ======================================== */
+
+:root {
+    /* Colors */
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #12121a;
+    --bg-tertiary: #1a1a25;
+    --bg-hover: #252535;
+
+    --accent-primary: #6366f1;
+    --accent-secondary: #818cf8;
+    --accent-glow: rgba(99, 102, 241, 0.3);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --border-color: #2a2a3a;
+    --playhead-color: #ef4444;
+
+    /* Track Colors */
+    --track-1: #ef4444;
+    --track-2: #f97316;
+    --track-3: #eab308;
+    --track-4: #22c55e;
+    --track-5: #06b6d4;
+    --track-6: #3b82f6;
+    --track-7: #8b5cf6;
+    --track-8: #ec4899;
+
+    /* Piano Keys */
+    --white-key: #e2e8f0;
+    --black-key: #1e293b;
+    --key-border: #cbd5e1;
+
+    /* Sizing */
+    --header-height: 60px;
+    --controls-height: 60px;
+    --piano-keys-width: 60px;
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.25s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* ========================================
+   App Container
+   ======================================== */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+}
+
+/* ========================================
+   Header
+   ======================================== */
+.header {
+    height: var(--header-height);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.file-upload-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--accent-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.file-upload-btn:hover {
+    background: var(--accent-secondary);
+    transform: translateY(-1px);
+}
+
+/* ========================================
+   Drop Zone
+   ======================================== */
+.drop-zone {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    cursor: pointer;
+    transition: var(--transition-normal);
+}
+
+.drop-zone.active {
+    background: var(--bg-tertiary);
+}
+
+.drop-zone.dragover {
+    background: rgba(99, 102, 241, 0.1);
+    border: 2px dashed var(--accent-primary);
+}
+
+.drop-zone-content {
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.drop-zone-content svg {
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    opacity: 0.6;
+}
+
+.drop-zone-text {
+    font-size: 1.125rem;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.drop-zone-hint {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+/* ========================================
+   Main Content
+   ======================================== */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ========================================
+   Piano Roll
+   ======================================== */
+.piano-roll-container {
+    flex: 1;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-primary);
+}
+
+.piano-keys {
+    width: var(--piano-keys-width);
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.piano-key {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+    font-size: 9px;
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-color);
+    transition: var(--transition-fast);
+}
+
+.piano-key.white {
+    background: var(--white-key);
+    color: #334155;
+}
+
+.piano-key.black {
+    background: var(--black-key);
+    color: var(--text-secondary);
+    z-index: 1;
+}
+
+.piano-key.active {
+    background: var(--accent-primary) !important;
+    color: white !important;
+}
+
+.piano-roll-wrapper {
+    flex: 1;
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+#piano-roll-canvas {
+    display: block;
+    background: var(--bg-primary);
+}
+
+/* Grid lines on canvas are drawn programmatically */
+
+.playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--playhead-color);
+    box-shadow: 0 0 10px var(--playhead-color);
+    z-index: 10;
+    pointer-events: none;
+    transform: translateX(-1px);
+}
+
+/* ========================================
+   Controls Bar
+   ======================================== */
+.controls-bar {
+    height: var(--controls-height);
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 20px;
+    flex-shrink: 0;
+}
+
+.playback-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.control-btn {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.control-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent-primary);
+}
+
+.control-btn.small {
+    width: 32px;
+    height: 32px;
+}
+
+.control-btn.play-btn {
+    width: 48px;
+    height: 48px;
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+.control-btn.play-btn:hover {
+    background: var(--accent-secondary);
+    border-color: var(--accent-secondary);
+}
+
+.control-btn.play-btn.playing .play-icon {
+    display: none;
+}
+
+.control-btn.play-btn.playing .pause-icon {
+    display: block !important;
+}
+
+.time-display {
+    font-family: 'SF Mono', 'Consolas', monospace;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    min-width: 100px;
+}
+
+.time-separator {
+    margin: 0 4px;
+    color: var(--text-muted);
+}
+
+/* ========================================
+   Volume Controls
+   ======================================== */
+.volume-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+}
+
+.volume-slider {
+    width: 80px;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--bg-tertiary);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--accent-primary);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+    background: var(--accent-secondary);
+    transform: scale(1.2);
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: var(--accent-primary);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+}
+
+/* ========================================
+   Track Info
+   ======================================== */
+.track-info {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 10px;
+}
+
+.track-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    user-select: none;
+}
+
+.track-badge:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent-primary);
+}
+
+.track-badge.muted {
+    opacity: 0.5;
+    background: var(--bg-primary);
+}
+
+.track-badge.active {
+    animation: trackPulse 0.5s ease-in-out;
+    border-color: #eab308;
+    box-shadow: 0 0 8px rgba(234, 179, 8, 0.5);
+}
+
+@keyframes trackPulse {
+
+    0%,
+    100% {
+        border-color: #eab308;
+        box-shadow: 0 0 4px rgba(234, 179, 8, 0.3);
+    }
+
+    50% {
+        border-color: #fde047;
+        box-shadow: 0 0 12px rgba(234, 179, 8, 0.7);
+    }
+}
+
+.track-badge .track-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.track-badge .track-name {
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.track-badge .mute-icon {
+    font-size: 12px;
+}
+
+/* ========================================
+   Zoom Controls
+   ======================================== */
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.zoom-level {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    min-width: 40px;
+    text-align: center;
+}
+
+/* ========================================
+   Loading Overlay
+   ======================================== */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(10, 10, 15, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 100;
+}
+
+.loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ========================================
+   Scrollbar
+   ======================================== */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-hover);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+@media (max-width: 768px) {
+    .header {
+        padding: 0 16px;
+    }
+
+    .controls-bar {
+        padding: 0 12px;
+        gap: 12px;
+    }
+
+    .track-info {
+        display: none;
+    }
+
+    .zoom-controls {
+        display: none;
+    }
+
+    .volume-controls {
+        display: none;
+    }
+}
